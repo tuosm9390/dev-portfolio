@@ -32,7 +32,7 @@ function compactList(label: string, values: readonly string[] | undefined) {
   return values?.length ? `${label}: ${values.join(" / ")}` : "";
 }
 
-function compactProjectContext() {
+function compactProjectContext(excerptLimit: number) {
   return projects
     .map((project) => {
       const metadata = getProjectMetadata(project);
@@ -48,7 +48,7 @@ function compactProjectContext() {
         `  Year/Status/Focus: ${metadata.year} / ${metadata.status} / ${metadata.focus}`,
         project.liveUrl ? `  Live: ${project.liveUrl}` : "",
         project.githubUrl ? `  GitHub: ${project.githubUrl}` : "",
-        `  Detail excerpt: ${truncate(cleanMarkdown(project.description), projectDescriptionLimit)}`,
+        `  Detail excerpt: ${truncate(cleanMarkdown(project.description), excerptLimit)}`,
         `  Portfolio URL: ${sitePath(`/projects/${project.id}`)}`,
       ];
 
@@ -137,7 +137,7 @@ GitHub: ${profile.contact.github}
 }
 
 export function buildAssistantContext() {
-  const lines = [
+  const header = [
     "# Portfolio Assistant Context",
     "이 assistant는 포트폴리오에서 확인할 수 없는 내용은 답변하지 않는다.",
     `허용 주제: ${portfolioAllowedTopics.join(", ")}`,
@@ -158,9 +158,14 @@ export function buildAssistantContext() {
     `Contact page: ${sitePath("/contact")}`,
     "",
     "## Projects",
-    compactProjectContext(),
-  ];
-  const context = lines.join("\n");
+  ].join("\n");
+  // 핵심 정보를 모두 넣고 남은 분량을 상세 설명에 고르게 나눠, 뒤쪽 프로젝트가 빠지지 않게 한다
+  const baseLength = `${header}\n${compactProjectContext(0)}`.length;
+  const excerptLimit = Math.min(
+    projectDescriptionLimit,
+    Math.max(0, Math.floor((assistantContextLimit - baseLength) / projects.length)),
+  );
+  const context = `${header}\n${compactProjectContext(excerptLimit)}`;
 
   if (context.length <= assistantContextLimit) return context;
   return `${context.slice(0, assistantContextLimit).trim()}\n\n[컨텍스트 길이 제한으로 일부 프로젝트 상세가 잘렸습니다.]`;
