@@ -12,7 +12,7 @@ import { profile } from "@/data/profile";
 
 export default function Home() {
   const featuredProjects = projects.filter((p) =>
-    ["Synapso.dev", "minions-bid", "threads-autoposter"].includes(p.id)
+    ["assetdesk", "lol-roughcut-studio", "minions-bid"].includes(p.id)
   );
 
   return (
