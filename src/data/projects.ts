@@ -1865,7 +1865,6 @@ sumpyo-flutter-app/
 `,
     techStack: ["Flutter", "Dart", "Firebase", "HealthKit", "Riverpod", "Hive"],
     liveUrl: "https://sumpyo.app",
-    githubUrl: "https://github.com/tuosm/sumpyo-flutter-app",
     imageUrl: "/images/project-sumpyo-temp.png",
     accentColor: "#0ea5e9",
   },
